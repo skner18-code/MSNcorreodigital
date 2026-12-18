@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+}
+
+@keyframes globeSpinSlow {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes butterflyFloat {
+  0%,
+  100% {
+    transform: translateY(0px) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.03);
+  }
+}
+
+@keyframes matrixTeleportDrop {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(6px);
+    opacity: 0.3;
+  }
+}
+
+@keyframes scannerLaserSweep {
+  0% {
+    top: -2%;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  60% {
+    top: calc(100% - 85px);
+    opacity: 1;
+  }
+  65% {
+    top: calc(100% - 80px);
+    opacity: 1;
+  }
+  92% {
+    top: calc(100% - 80px);
+    opacity: 1;
+  }
+  98% {
+    opacity: 0;
+  }
+  100% {
+    top: -2%;
+    opacity: 0;
+  }
+}
+
+@keyframes laserDetectorHit {
+  0%, 58% {
+    opacity: 0.25;
+    transform: scaleX(0.7);
+  }
+  64% {
+    opacity: 1;
+    transform: scaleX(1.08);
+    filter: drop-shadow(0 0 20px #ff003c) drop-shadow(0 0 35px #ff6600);
+  }
+  75%, 90% {
+    opacity: 0.95;
+    transform: scaleX(1);
+    filter: drop-shadow(0 0 14px #ff3b00) drop-shadow(0 0 24px #ffe600);
+  }
+  96%, 100% {
+    opacity: 0.3;
+    transform: scaleX(0.7);
+  }
+}
+
+@keyframes neonLightShow {
+  0%, 55% {
+    opacity: 0.35;
+    filter: drop-shadow(0 0 6px #ff003c);
+  }
+  62% {
+    opacity: 1;
+    filter: drop-shadow(0 0 14px #ff003c) drop-shadow(0 0 24px #ff5500) drop-shadow(0 0 36px #ffe600);
+    transform: scale(1.03);
+  }
+  68% {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 18px #ffe600) drop-shadow(0 0 30px #ff7700) drop-shadow(0 0 45px #ff003c);
+    transform: scale(1);
+  }
+  76% {
+    opacity: 1;
+    filter: drop-shadow(0 0 22px #ff2a00) drop-shadow(0 0 35px #ffe600) drop-shadow(0 0 50px #ff0055);
+    transform: scale(1.02);
+  }
+  85% {
+    opacity: 0.95;
+    filter: drop-shadow(0 0 16px #ff5500) drop-shadow(0 0 28px #ffe600) drop-shadow(0 0 40px #ff003c);
+    transform: scale(1);
+  }
+  94% {
+    opacity: 0.8;
+    filter: drop-shadow(0 0 10px #ff003c);
+  }
+  100% {
+    opacity: 0.35;
+    filter: drop-shadow(0 0 6px #ff003c);
+  }
+}
+
+.animate-globe-slow {
+  animation: globeSpinSlow 32s linear infinite;
+  transform-origin: center;
+}
+
+.animate-butterfly-float {
+  animation: butterflyFloat 4.2s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.animate-matrix-teleport {
+  animation: matrixTeleportDrop 1.7s linear infinite;
+}
+
+.animate-scanner-sweep {
+  animation: scannerLaserSweep 7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-detector-hit {
+  animation: laserDetectorHit 7s ease-in-out infinite;
+}
+
+.animate-neon-lightshow {
+  animation: neonLightShow 7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-globe-slow,
+  .animate-butterfly-float,
+  .animate-matrix-teleport,
+  .animate-scanner-sweep,
+  .animate-detector-hit,
+  .animate-neon-lightshow {
+    animation: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Telemetry Analysis Console",
+  "description": "Structured JSON telemetry validator, waveform inspector, and logical analysis console powered by Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
