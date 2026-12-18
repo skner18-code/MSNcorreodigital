@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import {
   COUNTRIES_OF_ORIGIN,
-  ECOSYSTEM_APPS,
+  VISIBLE_ECOSYSTEM_APPS,
   EMAIL_DOMAIN,
   normalizeUsernameInput,
   OWNER_ALIAS_EMAIL,
@@ -755,7 +755,7 @@ export function AuthPortal({
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  {ECOSYSTEM_APPS.map((ecoApp) => (
+                  {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
                     <a
                       key={ecoApp.id}
                       href={ecoApp.url}

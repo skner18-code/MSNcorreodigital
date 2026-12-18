@@ -129,6 +129,7 @@ export interface EcosystemAppLink {
   url: string;
   category: 'Gestión';
   description: string;
+  hidden?: boolean;
 }
 
 export const ECOSYSTEM_APPS: readonly EcosystemAppLink[] = [
@@ -149,9 +150,10 @@ export const ECOSYSTEM_APPS: readonly EcosystemAppLink[] = [
   {
     id: 'wwsmobile-sxcaner',
     name: 'wwsmobile sxcaner',
-    url: 'https://wwsmobile-sxcaner.ai.studio/',
+    url: 'https://aistudio.google.com/u/2/apps/f0430586-16b2-4f23-ba33-2e75b338c51e?showAssistant=true',
     category: 'Gestión',
     description: 'Escáner/gestión wwsmobile SXcaner.',
+    hidden: true,
   },
   {
     id: 'wwsmobile-sx',
@@ -297,6 +299,10 @@ export const ECOSYSTEM_APPS: readonly EcosystemAppLink[] = [
     description: 'App inmersiva Kwoon & Dojo Imperial del ecosistema.',
   },
 ];
+
+export const VISIBLE_ECOSYSTEM_APPS: readonly EcosystemAppLink[] = ECOSYSTEM_APPS.filter(
+  (app) => !app.hidden,
+);
 
 const DEPRECATED_PLACEHOLDER_APP_HOSTS = new Set([
   'clientes.msndigital.com',

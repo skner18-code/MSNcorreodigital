@@ -14,7 +14,7 @@ import {
   X,
 } from 'lucide-react';
 
-import { ECOSYSTEM_APPS, EcosystemAppLink } from '../shared/msndigital';
+import { VISIBLE_ECOSYSTEM_APPS, EcosystemAppLink } from '../shared/msndigital';
 
 interface SystemInfoModalProps {
   isOpen: boolean;
@@ -79,7 +79,7 @@ export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoMo
       ) {
         replyText =
           'Tu cuenta @msndigital.com es la llave del ecosistema. Aquí tienes los enlaces directos a las aplicaciones publicadas en la categoría Gestión:';
-        replyLinks = ECOSYSTEM_APPS;
+        replyLinks = VISIBLE_ECOSYSTEM_APPS;
       } else if (lower.includes('edad') || lower.includes('tutor') || lower.includes('padre')) {
         replyText = 'Requisito de edad: Si no cumple con el requisito de edad para administrar su propia cuenta, debe contar con el permiso de su tutor legal, padre o madre. Los padres o tutores son responsables de la actividad del menor en los servicios.';
       } else if (lower.includes('curp') || lower.includes('registro')) {
@@ -223,7 +223,7 @@ export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoMo
                   <li><strong className="text-white">Ecosistema y Apps conectadas (Gestión):</strong> MSN es la llave de acceso (<span className="font-mono text-cyan-300">@msndigital.com</span>) con enlace directo a las aplicaciones publicadas del ecosistema:</li>
                 </ul>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {ECOSYSTEM_APPS.map((ecoApp) => (
+                  {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
                     <a
                       key={ecoApp.id}
                       href={ecoApp.url}

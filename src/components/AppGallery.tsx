@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import {
   ConnectedApp,
-  ECOSYSTEM_APPS,
+  VISIBLE_ECOSYSTEM_APPS,
   EcosystemAppLink,
   isDeprecatedPlaceholderAppUrl,
   isSafeHttpUrl,
@@ -157,7 +157,7 @@ export function AppGallery({
 
   const filteredEcosystemApps = useMemo((): EcosystemAppLink[] => {
     const q = searchTerm.trim().toLowerCase();
-    return ECOSYSTEM_APPS.filter((app) => {
+    return VISIBLE_ECOSYSTEM_APPS.filter((app) => {
       if (!q) return true;
       return (
         app.name.toLowerCase().includes(q) ||
@@ -246,7 +246,7 @@ export function AppGallery({
         <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
           {visibleCategories.map((category) => {
             const items = groupedApps[category];
-            const ecosystemItems = category === 'Gestión' ? ECOSYSTEM_APPS : [];
+            const ecosystemItems = category === 'Gestión' ? VISIBLE_ECOSYSTEM_APPS : [];
             return (
               <div key={category} className="space-y-1.5">
                 {ecosystemItems.map((ecoApp) => (
@@ -548,9 +548,9 @@ export function AppGallery({
             const count =
               cat === 'Todas'
                 ? apps.filter((app) => !isDeprecatedPlaceholderAppUrl(app.url))
-                    .length + ECOSYSTEM_APPS.length
+                    .length + VISIBLE_ECOSYSTEM_APPS.length
                 : cat === 'Gestión'
-                  ? groupedApps[cat].length + ECOSYSTEM_APPS.length
+                  ? groupedApps[cat].length + VISIBLE_ECOSYSTEM_APPS.length
                   : groupedApps[cat].length;
             return (
               <button
