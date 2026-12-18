@@ -71,7 +71,11 @@ export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoMo
         lower.includes('muse') ||
         lower.includes('scanerbook') ||
         lower.includes('leo') ||
-        lower.includes('opnibotx')
+        lower.includes('opnibotx') ||
+        lower.includes('incognito') ||
+        lower.includes('incógnito') ||
+        lower.includes('kwoon') ||
+        lower.includes('dojo')
       ) {
         replyText =
           'Tu cuenta @msndigital.com es la llave del ecosistema. Aquí tienes los enlaces directos a las aplicaciones publicadas en la categoría Gestión:';

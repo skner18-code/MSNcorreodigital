@@ -282,6 +282,20 @@ export const ECOSYSTEM_APPS: readonly EcosystemAppLink[] = [
     category: 'Gestión',
     description: 'Estudio Opnibotx AI del ecosistema.',
   },
+  {
+    id: 'skaner-incognito',
+    name: 'Skaner incógnito',
+    url: 'https://skaner-inc-gnito.ai.studio',
+    category: 'Gestión',
+    description: 'Navegador web 3D neón Skaner incógnito del ecosistema.',
+  },
+  {
+    id: 'kwoon-dojo-imperial',
+    name: 'Kwoon & Dojo Imperial',
+    url: 'https://kwoon-dojo-imperial.ai.studio',
+    category: 'Gestión',
+    description: 'App inmersiva Kwoon & Dojo Imperial del ecosistema.',
+  },
 ];
 
 const DEPRECATED_PLACEHOLDER_APP_HOSTS = new Set([
