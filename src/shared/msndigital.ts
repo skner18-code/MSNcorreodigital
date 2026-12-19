@@ -2,6 +2,7 @@ export const EMAIL_DOMAIN = '@msndigital.com';
 
 export const OWNER_EMAIL = 'scaner18@msndigital.com';
 export const OWNER_ALIAS_EMAIL = 'msn@msn.com';
+export const OWNER_GOOGLE_EMAIL = 'henrybojorquez24@gmail.com';
 
 export const SUPPORT_EMAIL = 'soportemsn@msndigital.com';
 export const SYSTEM_EMAIL = 'sistemadigital@msndigital.com';
@@ -298,6 +299,13 @@ export const ECOSYSTEM_APPS: readonly EcosystemAppLink[] = [
     category: 'Gestión',
     description: 'App inmersiva Kwoon & Dojo Imperial del ecosistema.',
   },
+  {
+    id: 'novacell-studio',
+    name: 'NovaCell Studio',
+    url: 'https://novacell-studio.ai.studio',
+    category: 'Gestión',
+    description: 'Constructor visual de sitios con datos en servidor; Solaris Núcleo 1.618 vive adentro.',
+  },
 ];
 
 export const VISIBLE_ECOSYSTEM_APPS: readonly EcosystemAppLink[] = ECOSYSTEM_APPS.filter(
@@ -343,6 +351,16 @@ export function resolveSystemAiAddress(raw: string): string | null {
     return AI_INFO_EMAIL;
   }
   return null;
+}
+
+export function isOwnerAccountEmail(email?: string | null): boolean {
+  if (!email) return false;
+  const normalized = email.trim().toLowerCase();
+  return (
+    normalized === OWNER_EMAIL.toLowerCase() ||
+    normalized === OWNER_ALIAS_EMAIL.toLowerCase() ||
+    normalized === OWNER_GOOGLE_EMAIL.toLowerCase()
+  );
 }
 
 export function resolveOwnerQuickAlias(raw: string): string | null {

@@ -155,17 +155,55 @@ function formatForwardHtml(
 </div>`;
 }
 
+const HOSTNAME_REGEX =
+  /^(?=.{1,253}$)(?:[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?\.)+[a-zA-Z]{2,63}$/;
+const IPV4_REGEX =
+  /^(?:(?:25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(?:25[0-5]|2[0-4]\d|1?\d?\d)$/;
+const TELEGRAM_BOT_TOKEN_REGEX = /^\d{5,}:[A-Za-z0-9_-]{20,}$/;
+
+function parseValidHttpUrl(raw?: string): string | null {
+  const value = raw?.trim() ?? '';
+  if (!value) return null;
+  try {
+    const parsed = new URL(value);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+      return null;
+    }
+    if (!parsed.hostname || (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost')) {
+      return null;
+    }
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function isValidSmtpHost(host: string): boolean {
+  const trimmed = host.trim();
+  if (!trimmed) return false;
+  return HOSTNAME_REGEX.test(trimmed) || IPV4_REGEX.test(trimmed);
+}
+
+function isValidTelegramBotToken(token: string): boolean {
+  return TELEGRAM_BOT_TOKEN_REGEX.test(token.trim());
+}
+
 function getSmtpTransporter(): { transporter: Transporter; from: string } | null {
   const user = process.env.SMTP_USER?.trim() ?? '';
   const pass = process.env.SMTP_PASS?.trim() ?? '';
+  const rawHost = process.env.SMTP_HOST?.trim() ?? '';
   const host =
-    process.env.SMTP_HOST?.trim() || (user.endsWith('@gmail.com') ? 'smtp.gmail.com' : '');
+    rawHost || (user.endsWith('@gmail.com') ? 'smtp.gmail.com' : '');
 
-  if (!host || !user || !pass) {
+  if (!host || !user || !pass || !isValidSmtpHost(host)) {
     return null;
   }
 
-  const port = Number(process.env.SMTP_PORT || 465);
+  const parsedPort = Number(process.env.SMTP_PORT || 465);
+  const port =
+    Number.isInteger(parsedPort) && parsedPort >= 1 && parsedPort <= 65535
+      ? parsedPort
+      : 465;
   const secure =
     process.env.SMTP_SECURE !== undefined
       ? process.env.SMTP_SECURE === 'true'
@@ -297,7 +335,8 @@ async function sendEmailForward(
   }
 
   // 3. Dedicated Email Forward Webhook (Apps Script / Zapier / Make)
-  const emailWebhook = process.env.FORWARD_EMAIL_WEBHOOK_URL?.trim();
+  const rawEmailWebhook = process.env.FORWARD_EMAIL_WEBHOOK_URL?.trim() ?? '';
+  const emailWebhook = parseValidHttpUrl(rawEmailWebhook);
   if (emailWebhook) {
     try {
       const res = await fetch(emailWebhook, {
@@ -338,27 +377,43 @@ async function sendEmailForward(
     }
   }
 
+  const rawSmtpHost = process.env.SMTP_HOST?.trim() ?? '';
+  const issues: string[] = [];
+  if (rawSmtpHost && !isValidSmtpHost(rawSmtpHost)) {
+    issues.push('SMTP_HOST no es un dominio válido (ej. smtp.gmail.com)');
+  }
+  if (rawEmailWebhook && !emailWebhook) {
+    issues.push('FORWARD_EMAIL_WEBHOOK_URL no es una URL http(s) válida');
+  }
+
   return {
     channel: 'email',
     target: FORWARD_TARGET_EMAIL,
     sent: false,
     provider: 'unconfigured',
     detail:
-      'Falta configurar SMTP_USER/SMTP_PASS, RESEND_API_KEY o FORWARD_EMAIL_WEBHOOK_URL en Secrets.',
+      issues.length > 0
+        ? `Configuración inválida en Secrets: ${issues.join('; ')}.`
+        : 'Falta configurar SMTP_USER/SMTP_PASS, RESEND_API_KEY o FORWARD_EMAIL_WEBHOOK_URL en Secrets.',
   };
 }
 
-async function resolveTelegramChatId(botToken: string): Promise<string | null> {
+async function resolveTelegramChatId(
+  botToken: string,
+): Promise<{ chatId: string | null; authError: boolean }> {
   const configured = process.env.TELEGRAM_CHAT_ID?.trim();
-  if (configured) return configured;
-  if (cachedTelegramChatId) return cachedTelegramChatId;
+  if (configured) return { chatId: configured, authError: false };
+  if (cachedTelegramChatId) return { chatId: cachedTelegramChatId, authError: false };
 
   try {
     const res = await fetch(
       `https://api.telegram.org/bot${encodeURIComponent(botToken)}/getUpdates?limit=25`,
       { signal: AbortSignal.timeout(6000) },
     );
-    if (!res.ok) return null;
+    if (res.status === 401 || res.status === 404) {
+      return { chatId: null, authError: true };
+    }
+    if (!res.ok) return { chatId: null, authError: false };
     const data = (await res.json()) as {
       ok?: boolean;
       result?: Array<{
@@ -372,14 +427,14 @@ async function resolveTelegramChatId(botToken: string): Promise<string | null> {
         updates[i]?.message?.chat?.id ?? updates[i]?.channel_post?.chat?.id;
       if (chatId !== undefined && chatId !== null) {
         cachedTelegramChatId = String(chatId);
-        return cachedTelegramChatId;
+        return { chatId: cachedTelegramChatId, authError: false };
       }
     }
   } catch {
-    return null;
+    return { chatId: null, authError: false };
   }
 
-  return null;
+  return { chatId: null, authError: false };
 }
 
 async function sendTelegramForward(
@@ -388,9 +443,19 @@ async function sendTelegramForward(
   extractedCode: string | null,
   plainText: string,
 ): Promise<ForwardChannelOutcome> {
-  const botToken = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  if (botToken) {
-    const chatId = await resolveTelegramChatId(botToken);
+  const rawBotToken = process.env.TELEGRAM_BOT_TOKEN?.trim() ?? '';
+  const hasValidBotToken = Boolean(rawBotToken && isValidTelegramBotToken(rawBotToken));
+  if (hasValidBotToken) {
+    const { chatId, authError } = await resolveTelegramChatId(rawBotToken);
+    if (authError) {
+      return {
+        channel: 'telegram',
+        target: FORWARD_TELEGRAM_BOT,
+        sent: false,
+        provider: 'unconfigured',
+        detail: `TELEGRAM_BOT_TOKEN fue rechazado por Telegram (401/404). Genera o verifica el token de ${FORWARD_TELEGRAM_BOT} en @BotFather y actualízalo en Settings > Secrets.`,
+      };
+    }
     if (!chatId) {
       return {
         channel: 'telegram',
@@ -403,7 +468,7 @@ async function sendTelegramForward(
 
     try {
       const res = await fetch(
-        `https://api.telegram.org/bot${encodeURIComponent(botToken)}/sendMessage`,
+        `https://api.telegram.org/bot${encodeURIComponent(rawBotToken)}/sendMessage`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -415,6 +480,15 @@ async function sendTelegramForward(
         },
       );
       if (!res.ok) {
+        if (res.status === 401 || res.status === 404) {
+          return {
+            channel: 'telegram',
+            target: FORWARD_TELEGRAM_BOT,
+            sent: false,
+            provider: 'unconfigured',
+            detail: `TELEGRAM_BOT_TOKEN inválido o revocado (HTTP ${res.status}). Actualízalo en Settings > Secrets desde @BotFather.`,
+          };
+        }
         const errBody = await res.text().catch(() => '');
         return {
           channel: 'telegram',
@@ -443,7 +517,8 @@ async function sendTelegramForward(
     }
   }
 
-  const telegramWebhook = process.env.TELEGRAM_WEBHOOK_URL?.trim();
+  const rawTelegramWebhook = process.env.TELEGRAM_WEBHOOK_URL?.trim() ?? '';
+  const telegramWebhook = parseValidHttpUrl(rawTelegramWebhook);
   if (telegramWebhook) {
     try {
       const res = await fetch(telegramWebhook, {
@@ -484,12 +559,25 @@ async function sendTelegramForward(
     }
   }
 
+  const issues: string[] = [];
+  if (rawBotToken && !hasValidBotToken) {
+    issues.push(
+      'TELEGRAM_BOT_TOKEN no tiene formato válido (debe venir de @BotFather, ej. 123456789:AA...)',
+    );
+  }
+  if (rawTelegramWebhook && !telegramWebhook) {
+    issues.push('TELEGRAM_WEBHOOK_URL no es una URL http(s) válida');
+  }
+
   return {
     channel: 'telegram',
     target: FORWARD_TELEGRAM_BOT,
     sent: false,
     provider: 'unconfigured',
-    detail: `Falta configurar TELEGRAM_BOT_TOKEN (y TELEGRAM_CHAT_ID) o TELEGRAM_WEBHOOK_URL para ${FORWARD_TELEGRAM_BOT}.`,
+    detail:
+      issues.length > 0
+        ? `Configuración inválida en Secrets: ${issues.join('; ')}.`
+        : `Falta configurar TELEGRAM_BOT_TOKEN (y TELEGRAM_CHAT_ID) o TELEGRAM_WEBHOOK_URL para ${FORWARD_TELEGRAM_BOT}.`,
   };
 }
 
@@ -503,7 +591,8 @@ async function sendWhatsAppForward(
   const targetLabel = `${FORWARD_WHATSAPP_PHONE} (${FORWARD_WHATSAPP_BOT})`;
 
   // 1. Custom WhatsApp / @skMuc_IA_bot Webhook
-  const whatsappWebhook = process.env.WHATSAPP_WEBHOOK_URL?.trim();
+  const rawWhatsappWebhook = process.env.WHATSAPP_WEBHOOK_URL?.trim() ?? '';
+  const whatsappWebhook = parseValidHttpUrl(rawWhatsappWebhook);
   if (whatsappWebhook) {
     try {
       const res = await fetch(whatsappWebhook, {
@@ -690,7 +779,9 @@ async function sendWhatsAppForward(
     sent: false,
     provider: 'unconfigured',
     detail:
-      'Falta configurar WHATSAPP_WEBHOOK_URL, WHATSAPP_CLOUD_TOKEN/WHATSAPP_PHONE_NUMBER_ID, Twilio o CALLMEBOT_API_KEY en Secrets.',
+      rawWhatsappWebhook && !whatsappWebhook
+        ? 'Configuración inválida en Secrets: WHATSAPP_WEBHOOK_URL no es una URL http(s) válida.'
+        : 'Falta configurar WHATSAPP_WEBHOOK_URL, WHATSAPP_CLOUD_TOKEN/WHATSAPP_PHONE_NUMBER_ID, Twilio o CALLMEBOT_API_KEY en Secrets.',
   };
 }
 
@@ -700,8 +791,20 @@ async function sendUnifiedWebhookForward(
   extractedCode: string | null,
   plainText: string,
 ): Promise<ForwardChannelOutcome | null> {
-  const webhookUrl = process.env.FORWARD_WEBHOOK_URL?.trim();
-  if (!webhookUrl) return null;
+  const rawWebhookUrl = process.env.FORWARD_WEBHOOK_URL?.trim() ?? '';
+  if (!rawWebhookUrl) return null;
+
+  const webhookUrl = parseValidHttpUrl(rawWebhookUrl);
+  if (!webhookUrl) {
+    return {
+      channel: 'webhook',
+      target: 'FORWARD_WEBHOOK_URL',
+      sent: false,
+      provider: 'unconfigured',
+      detail:
+        'Configuración inválida en Secrets: FORWARD_WEBHOOK_URL no es una URL http(s) válida.',
+    };
+  }
 
   try {
     const res = await fetch(webhookUrl, {
@@ -756,10 +859,10 @@ export function getOwnerForwardingConfiguration() {
   const emailConfigured = Boolean(
     getSmtpTransporter() ||
       process.env.RESEND_API_KEY?.trim() ||
-      process.env.FORWARD_EMAIL_WEBHOOK_URL?.trim(),
+      parseValidHttpUrl(process.env.FORWARD_EMAIL_WEBHOOK_URL),
   );
   const whatsappConfigured = Boolean(
-    process.env.WHATSAPP_WEBHOOK_URL?.trim() ||
+    parseValidHttpUrl(process.env.WHATSAPP_WEBHOOK_URL) ||
       (process.env.WHATSAPP_CLOUD_TOKEN?.trim() &&
         process.env.WHATSAPP_PHONE_NUMBER_ID?.trim()) ||
       (process.env.TWILIO_ACCOUNT_SID?.trim() &&
@@ -768,10 +871,12 @@ export function getOwnerForwardingConfiguration() {
       process.env.CALLMEBOT_API_KEY?.trim(),
   );
   const telegramConfigured = Boolean(
-    process.env.TELEGRAM_BOT_TOKEN?.trim() ||
-      process.env.TELEGRAM_WEBHOOK_URL?.trim(),
+    isValidTelegramBotToken(process.env.TELEGRAM_BOT_TOKEN ?? '') ||
+      parseValidHttpUrl(process.env.TELEGRAM_WEBHOOK_URL),
   );
-  const webhookConfigured = Boolean(process.env.FORWARD_WEBHOOK_URL?.trim());
+  const webhookConfigured = Boolean(
+    parseValidHttpUrl(process.env.FORWARD_WEBHOOK_URL),
+  );
 
   return {
     triggers: [OWNER_ALIAS_EMAIL, OWNER_EMAIL],

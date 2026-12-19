@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   Copy,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   FileText,
@@ -37,12 +38,15 @@ import {
 import {
   AI_INFO_EMAIL,
   ConnectedApp,
+  isOwnerAccountEmail,
   isSafeHttpUrl,
   MailMessage,
   OWNER_ALIAS_EMAIL,
   OWNER_EMAIL,
+  OWNER_GOOGLE_EMAIL,
   PublicAccount,
   SUPPORT_EMAIL,
+  VISIBLE_ECOSYSTEM_APPS,
 } from '../shared/msndigital';
 import { AppGallery } from './AppGallery';
 import { BackgroundBackdrop, BackgroundThemeId } from './BackgroundBackdrop';
@@ -3040,6 +3044,59 @@ export function MailWorkspace({
                 </div>
               </div>
             </div>
+
+            {isOwnerAccountEmail(account.email) && (
+              <section
+                id="apps-ecosistema"
+                className="bg-slate-950/80 backdrop-blur-md border border-cyan-500/35 rounded-lg p-6 space-y-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="space-y-0.5">
+                    <h2 className="text-sm font-semibold text-white">
+                      Aplicaciones integradas al iniciar sesión
+                    </h2>
+                    <p className="text-xs text-slate-400">
+                      Visible solo en la cuenta del propietario ({OWNER_EMAIL} / {OWNER_ALIAS_EMAIL} · sincronizada con {OWNER_GOOGLE_EMAIL}).
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-mono text-cyan-300">
+                    Gestión · MSN es la llave
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                  {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
+                    <a
+                      key={ecoApp.id}
+                      href={ecoApp.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-start justify-between gap-2.5 rounded-md border border-slate-800 bg-slate-900/65 hover:border-cyan-400/65 hover:bg-slate-900 px-3 py-2.5 transition-colors group"
+                    >
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex items-center gap-1.5">
+                          <p className="font-semibold text-slate-100 group-hover:text-cyan-300 truncate transition-colors">
+                            {ecoApp.name}
+                          </p>
+                          <span className="text-[10px] font-mono text-emerald-300 shrink-0">
+                            {ecoApp.category}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-slate-300 line-clamp-1">
+                          {ecoApp.description}
+                        </p>
+                        <p className="text-[10px] text-slate-400 font-mono truncate">
+                          {ecoApp.url}
+                        </p>
+                      </div>
+                      <ExternalLink
+                        className="h-3.5 w-3.5 text-cyan-400 group-hover:text-cyan-300 shrink-0 mt-0.5"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
       </main>
@@ -3137,6 +3194,7 @@ export function MailWorkspace({
       <SystemInfoModal
         isOpen={systemInfoModalOpen}
         onClose={() => setSystemInfoModalOpen(false)}
+        isOwner={isOwnerAccountEmail(account.email)}
       />
     </div>
   );

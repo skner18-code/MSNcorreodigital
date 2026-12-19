@@ -5,7 +5,6 @@ import {
   AppWindow,
   ArrowRight,
   CheckCircle2,
-  ExternalLink,
   Eye,
   EyeOff,
   Fingerprint,
@@ -15,10 +14,10 @@ import {
   Mail,
   ShieldCheck,
   Smartphone,
+  X,
 } from 'lucide-react';
 import {
   COUNTRIES_OF_ORIGIN,
-  VISIBLE_ECOSYSTEM_APPS,
   EMAIL_DOMAIN,
   normalizeUsernameInput,
   OWNER_ALIAS_EMAIL,
@@ -156,6 +155,18 @@ export function AuthPortal({
   const [ownerClaimPin, setOwnerClaimPin] = useState('');
   const [claimingOwnerPin, setClaimingOwnerPin] = useState(false);
   const [systemInfoModalOpen, setSystemInfoModalOpen] = useState(false);
+  const [msnsxcanerInfoOpen, setMsnsxcanerInfoOpen] = useState(false);
+
+  useEffect(() => {
+    if (!msnsxcanerInfoOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMsnsxcanerInfoOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [msnsxcanerInfoOpen]);
 
   useEffect(() => {
     setMode(initialMode);
@@ -521,12 +532,6 @@ export function AuthPortal({
               >
                 Iniciar sesión
               </button>
-              <a
-                href="#apps-ecosistema"
-                className="hover:text-cyan-300 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-              >
-                Apps conectadas
-              </a>
             </nav>
 
             <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -682,111 +687,6 @@ export function AuthPortal({
               <div className="rounded-lg border border-slate-800/90 bg-slate-950/75 backdrop-blur-md p-5">
                 <CyberEmblem />
               </div>
-
-              <div className="space-y-3 bg-slate-950/75 backdrop-blur-md border border-slate-800/80 rounded-lg p-5">
-                <p className="text-xs font-medium tracking-wide text-cyan-300">
-                  Dominio @msndigital.com · Identidad verificada · Acceso a tus apps
-                </p>
-                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-balance leading-tight">
-                  Una sola cuenta @msndigital.com para crear y acceder a todas tus aplicaciones
-                </h1>
-                <p className="text-sm text-slate-300 leading-relaxed">
-                  MSN correo digital SXcaner centraliza tu buzón electrónico, datos de identidad y códigos de verificación para administrar tus apps desde un mismo entorno.
-                </p>
-
-                <div className="border-t border-slate-800 pt-4 space-y-4">
-                  <div className="flex items-start gap-3">
-                    <Mail
-                      className="h-4 w-4 text-cyan-400 mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h2 className="text-xs font-semibold text-white">
-                        1. Dirección única terminada en @msndigital.com
-                      </h2>
-                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                        Elige tu usuario y recibe confirmaciones y códigos de acceso al instante.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <ShieldCheck
-                      className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h2 className="text-xs font-semibold text-white">
-                        2. Registro completo con CURP y contraseña protegida
-                      </h2>
-                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                        Validación de CURP, fecha de nacimiento, país, domicilio y celular.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-3">
-                    <AppWindow
-                      className="h-4 w-4 text-cyan-400 mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <div>
-                      <h2 className="text-xs font-semibold text-white">
-                        3. Vinculación y acceso directo a tus aplicaciones
-                      </h2>
-                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
-                        Registra tus apps y valida accesos con códigos de 6 dígitos en tu bandeja.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <section
-                id="apps-ecosistema"
-                className="bg-slate-950/75 backdrop-blur-md border border-slate-800/80 rounded-lg p-5 space-y-3"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-white">
-                    Aplicaciones integradas al iniciar sesión
-                  </h2>
-                  <span className="text-[11px] font-mono text-cyan-300">
-                    Gestión · MSN es la llave
-                  </span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-                  {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
-                    <a
-                      key={ecoApp.id}
-                      href={ecoApp.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-start justify-between gap-2.5 rounded-md border border-slate-800 bg-slate-900/65 hover:border-cyan-400/65 hover:bg-slate-900 px-3 py-2.5 transition-colors group"
-                    >
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="flex items-center gap-1.5">
-                          <p className="font-semibold text-slate-100 group-hover:text-cyan-300 truncate transition-colors">
-                            {ecoApp.name}
-                          </p>
-                          <span className="text-[10px] font-mono text-emerald-300 shrink-0">
-                            {ecoApp.category}
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-300 line-clamp-1">
-                          {ecoApp.description}
-                        </p>
-                        <p className="text-[10px] text-slate-400 font-mono truncate">
-                          {ecoApp.url}
-                        </p>
-                      </div>
-                      <ExternalLink
-                        className="h-3.5 w-3.5 text-cyan-400 group-hover:text-cyan-300 shrink-0 mt-0.5"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  ))}
-                </div>
-              </section>
             </div>
 
             {/* Right Column: Registration, Login, or Recovery Card */}
@@ -1501,8 +1401,16 @@ export function AuthPortal({
           </div>
         </main>
 
-        {/* Enlace en la parte de abajo en azul para exceder a los detalles de las funciones de la plataforma */}
-        <div className="py-6 px-6 text-center border-t border-slate-900 bg-slate-950/85">
+        {/* Enlaces en la parte de abajo */}
+        <div className="py-6 px-6 text-center border-t border-slate-900 bg-slate-950/85 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+          <button
+            type="button"
+            onClick={() => setMsnsxcanerInfoOpen(true)}
+            className="inline-flex items-center gap-2 text-xs sm:text-sm font-mono font-semibold text-cyan-300 hover:text-cyan-200 underline underline-offset-4 transition-colors"
+          >
+            información msnsxcaner
+          </button>
+
           <button
             type="button"
             onClick={() => setSystemInfoModalOpen(true)}
@@ -1513,6 +1421,101 @@ export function AuthPortal({
             <span>Ver detalles de las funciones de la plataforma, chatbot IA y requisitos de seguridad</span>
           </button>
         </div>
+
+        <AnimatePresence>
+          {msnsxcanerInfoOpen && (
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="msnsxcaner-info-title"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMsnsxcanerInfoOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 sm:p-6 overflow-y-auto"
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.96, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.96, y: 10 }}
+                transition={{ duration: 0.18 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-xl space-y-3 bg-slate-950/95 backdrop-blur-md border border-cyan-500/45 rounded-xl p-6 shadow-[0_0_40px_rgba(6,182,212,0.2)]"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <p className="text-xs font-medium tracking-wide text-cyan-300">
+                    Dominio @msndigital.com · Identidad verificada · Acceso a tus apps
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setMsnsxcanerInfoOpen(false)}
+                    aria-label="Cerrar información msnsxcaner"
+                    className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors shrink-0 -mt-1 -mr-1"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <h1
+                  id="msnsxcaner-info-title"
+                  className="text-2xl sm:text-3xl font-bold tracking-tight text-white text-balance leading-tight"
+                >
+                  Una sola cuenta @msndigital.com para crear y acceder a todas tus aplicaciones
+                </h1>
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  MSN correo digital SXcaner centraliza tu buzón electrónico, datos de identidad y códigos de verificación para administrar tus apps desde un mismo entorno.
+                </p>
+
+                <div className="border-t border-slate-800 pt-4 space-y-4">
+                  <div className="flex items-start gap-3">
+                    <Mail
+                      className="h-4 w-4 text-cyan-400 mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h2 className="text-xs font-semibold text-white">
+                        1. Dirección única terminada en @msndigital.com
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        Elige tu usuario y recibe confirmaciones y códigos de acceso al instante.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <ShieldCheck
+                      className="h-4 w-4 text-emerald-400 mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h2 className="text-xs font-semibold text-white">
+                        2. Registro completo con CURP y contraseña protegida
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        Validación de CURP, fecha de nacimiento, país, domicilio y celular.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <AppWindow
+                      className="h-4 w-4 text-cyan-400 mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <div>
+                      <h2 className="text-xs font-semibold text-white">
+                        3. Vinculación y acceso directo a tus aplicaciones
+                      </h2>
+                      <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
+                        Registra tus apps y valida accesos con códigos de 6 dígitos en tu bandeja.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         <SystemInfoModal
           isOpen={systemInfoModalOpen}

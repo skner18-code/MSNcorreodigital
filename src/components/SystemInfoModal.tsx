@@ -20,6 +20,7 @@ interface SystemInfoModalProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenChatBot?: () => void;
+  isOwner?: boolean;
 }
 
 interface ChatMessageItem {
@@ -28,7 +29,12 @@ interface ChatMessageItem {
   links?: readonly EcosystemAppLink[];
 }
 
-export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoModalProps) {
+export function SystemInfoModal({
+  isOpen,
+  onClose,
+  onOpenChatBot,
+  isOwner = false,
+}: SystemInfoModalProps) {
   const [activeTab, setActiveTab] = useState<'info' | 'help_chat' | 'security_age'>('info');
   const [chatQuery, setChatQuery] = useState('');
   const [chatMessages, setChatMessages] = useState<ChatMessageItem[]>([
@@ -77,9 +83,14 @@ export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoMo
         lower.includes('kwoon') ||
         lower.includes('dojo')
       ) {
-        replyText =
-          'Tu cuenta @msndigital.com es la llave del ecosistema. Aquí tienes los enlaces directos a las aplicaciones publicadas en la categoría Gestión:';
-        replyLinks = VISIBLE_ECOSYSTEM_APPS;
+        if (isOwner) {
+          replyText =
+            'Tu cuenta @msndigital.com es la llave del ecosistema. Aquí tienes los enlaces directos a las aplicaciones publicadas en la categoría Gestión:';
+          replyLinks = VISIBLE_ECOSYSTEM_APPS;
+        } else {
+          replyText =
+            'El recuadro de aplicaciones integradas del ecosistema (Gestión · MSN es la llave) solo está disponible dentro de Ajustes del perfil en la cuenta del propietario.';
+        }
       } else if (lower.includes('edad') || lower.includes('tutor') || lower.includes('padre')) {
         replyText = 'Requisito de edad: Si no cumple con el requisito de edad para administrar su propia cuenta, debe contar con el permiso de su tutor legal, padre o madre. Los padres o tutores son responsables de la actividad del menor en los servicios.';
       } else if (lower.includes('curp') || lower.includes('registro')) {
@@ -220,32 +231,36 @@ export function SystemInfoModal({ isOpen, onClose, onOpenChatBot }: SystemInfoMo
                 <ul className="list-disc pl-5 space-y-1.5 text-slate-300 text-xs">
                   <li><strong className="text-white">Composición:</strong> Remitente (<span className="font-mono text-cyan-300">De</span>) automático con tu cuenta; destinatario (<span className="font-mono text-cyan-300">Para</span>) para cualquier usuario o correo; asunto opcional; cuerpo de texto y opción para adjuntar archivos, fotos y videos.</li>
                   <li><strong className="text-white">Destinos especiales:</strong> Envía a cuentas <span className="font-mono text-cyan-300">@msndigital.com</span> o a cuentas de IA como <span className="font-mono text-cyan-300">informaciónIAmsn@msndigital.com</span> y <span className="font-mono text-cyan-300">soportemsn@msndigital.com</span>.</li>
-                  <li><strong className="text-white">Ecosistema y Apps conectadas (Gestión):</strong> MSN es la llave de acceso (<span className="font-mono text-cyan-300">@msndigital.com</span>) con enlace directo a las aplicaciones publicadas del ecosistema:</li>
+                  {isOwner && (
+                    <li><strong className="text-white">Ecosistema y Apps conectadas (Gestión):</strong> MSN es la llave de acceso (<span className="font-mono text-cyan-300">@msndigital.com</span>) con enlace directo a las aplicaciones publicadas del ecosistema:</li>
+                  )}
                 </ul>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-                  {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
-                    <a
-                      key={ecoApp.id}
-                      href={ecoApp.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/85 hover:border-cyan-400/60 hover:bg-slate-900 px-3 py-2 transition-colors group"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-xs font-semibold text-white group-hover:text-cyan-300 truncate">
-                          {ecoApp.name}
-                        </p>
-                        <p className="text-[11px] text-slate-400 truncate">
-                          {ecoApp.description}
-                        </p>
-                      </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-300 shrink-0">
-                        {ecoApp.category}
-                        <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                      </span>
-                    </a>
-                  ))}
-                </div>
+                {isOwner && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                    {VISIBLE_ECOSYSTEM_APPS.map((ecoApp) => (
+                      <a
+                        key={ecoApp.id}
+                        href={ecoApp.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center justify-between gap-2 rounded-lg border border-slate-800 bg-slate-950/85 hover:border-cyan-400/60 hover:bg-slate-900 px-3 py-2 transition-colors group"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-semibold text-white group-hover:text-cyan-300 truncate">
+                            {ecoApp.name}
+                          </p>
+                          <p className="text-[11px] text-slate-400 truncate">
+                            {ecoApp.description}
+                          </p>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-300 shrink-0">
+                          {ecoApp.category}
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Sección 4: Notificaciones y Pantalla de bienvenida */}

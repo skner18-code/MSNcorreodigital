@@ -14,10 +14,11 @@ import {
 } from 'lucide-react';
 import {
   ConnectedApp,
-  VISIBLE_ECOSYSTEM_APPS,
   EcosystemAppLink,
   isDeprecatedPlaceholderAppUrl,
+  isOwnerAccountEmail,
   isSafeHttpUrl,
+  VISIBLE_ECOSYSTEM_APPS,
 } from '../shared/msndigital';
 
 export type AppGalleryCategory = 'Gestión' | 'Finanzas' | 'Personalizable';
@@ -155,9 +156,15 @@ export function AppGallery({
     return groups;
   }, [apps]);
 
+  const ownerEcosystemApps = useMemo(
+    (): readonly EcosystemAppLink[] =>
+      isOwnerAccountEmail(accountEmail) ? VISIBLE_ECOSYSTEM_APPS : [],
+    [accountEmail],
+  );
+
   const filteredEcosystemApps = useMemo((): EcosystemAppLink[] => {
     const q = searchTerm.trim().toLowerCase();
-    return VISIBLE_ECOSYSTEM_APPS.filter((app) => {
+    return ownerEcosystemApps.filter((app) => {
       if (!q) return true;
       return (
         app.name.toLowerCase().includes(q) ||
@@ -166,7 +173,7 @@ export function AppGallery({
         app.category.toLowerCase().includes(q)
       );
     });
-  }, [searchTerm]);
+  }, [ownerEcosystemApps, searchTerm]);
 
   const filteredGroupedApps = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -246,7 +253,7 @@ export function AppGallery({
         <div className="space-y-2 max-h-56 overflow-y-auto pr-0.5">
           {visibleCategories.map((category) => {
             const items = groupedApps[category];
-            const ecosystemItems = category === 'Gestión' ? VISIBLE_ECOSYSTEM_APPS : [];
+            const ecosystemItems = category === 'Gestión' ? ownerEcosystemApps : [];
             return (
               <div key={category} className="space-y-1.5">
                 {ecosystemItems.map((ecoApp) => (
@@ -548,9 +555,9 @@ export function AppGallery({
             const count =
               cat === 'Todas'
                 ? apps.filter((app) => !isDeprecatedPlaceholderAppUrl(app.url))
-                    .length + VISIBLE_ECOSYSTEM_APPS.length
+                    .length + ownerEcosystemApps.length
                 : cat === 'Gestión'
-                  ? groupedApps[cat].length + VISIBLE_ECOSYSTEM_APPS.length
+                  ? groupedApps[cat].length + ownerEcosystemApps.length
                   : groupedApps[cat].length;
             return (
               <button
